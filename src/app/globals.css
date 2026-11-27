@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { color-scheme: light; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  /* Judul halaman memakai huruf serif agar terasa seperti dokumen/arsip */
+  h1, h2 {
+    font-family: Cambria, Georgia, 'Times New Roman', serif;
+    letter-spacing: -0.01em;
+  }
+  h1 { @apply text-slate-900; }
+  :focus-visible { outline: 2px solid theme('colors.indigo.500'); outline-offset: 2px; }
+  table { font-variant-numeric: tabular-nums; }
+  tbody tr { transition: background-color 0.12s; }
+  tbody tr:hover { background-color: var(--a-bg, #F6F7FD); }
+  ::selection { background: theme('colors.indigo.100'); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-indigo-600 text-white hover:bg-indigo-700;
+  }
+  .btn-secondary {
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+  }
+  .card {
+    @apply rounded-lg border border-slate-200 bg-white p-5;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Warna area isi per bagian aplikasi (diatur oleh BingkaiHalaman lewat data-aksen).
+   Latar halaman, garis di atas judul, kepala tabel, tombol utama, dan sorot kolom isian
+   semuanya mengikuti warna bagiannya. Kartu tetap putih agar isi mudah dibaca.
+   ------------------------------------------------------------------ */
+main[data-aksen='indigo'] { --a-bg:#F1F4FF; --a-muda:#E1E7FF; --a-bar:#4560EA; --a-kuat:#2F4BD6; --a-kuat-h:#2339B0; --a-teks-btn:#FFFFFF; --a-ring:#BBC7FF; }
+main[data-aksen='aqua']   { --a-bg:#EEFAFC; --a-muda:#D8F2F6; --a-bar:#17A9BC; --a-kuat:#0B7D8D; --a-kuat-h:#096372; --a-teks-btn:#FFFFFF; --a-ring:#A9E7EF; }
+main[data-aksen='coral']  { --a-bg:#FFF5F3; --a-muda:#FFE3DD; --a-bar:#F25C47; --a-kuat:#CF3B27; --a-kuat-h:#B3301F; --a-teks-btn:#FFFFFF; --a-ring:#FFC3B9; }
+main[data-aksen='violet'] { --a-bg:#F6F4FF; --a-muda:#E9E4FF; --a-bar:#7358F0; --a-kuat:#6A4DE0; --a-kuat-h:#5B3FD0; --a-teks-btn:#FFFFFF; --a-ring:#D3CAFF; }
+main[data-aksen='sun']    { --a-bg:#FFFAEA; --a-muda:#FFF0C2; --a-bar:#F5B50F; --a-kuat:#FFC93C; --a-kuat-h:#F5B50F; --a-teks-btn:#141A47; --a-ring:#FFE699; }
+
+main[data-aksen] { background-color: var(--a-bg); }
+
+/* garis warna pendek di atas judul halaman */
+main[data-aksen] h1::before {
+  content: '';
+  display: block;
+  width: 2.75rem;
+  height: 5px;
+  margin-bottom: 0.6rem;
+  border-radius: 3px;
+  background-color: var(--a-bar);
+}
+
+main[data-aksen] .card thead { background-color: var(--a-muda); }
+
+main[data-aksen] .btn-primary { background-color: var(--a-kuat); color: var(--a-teks-btn); }
+main[data-aksen] .btn-primary:hover { background-color: var(--a-kuat-h); }
+
+main[data-aksen] .input:focus { border-color: var(--a-bar); --tw-ring-color: var(--a-ring); }
