@@ -22,20 +22,20 @@ function Judul({ judul, sub }) {
 }
 
 async function DashboardPetugas({ user }) {
-  const awal = "DATE_FORMAT(CURDATE(), '%Y-%m-01')";
+  const awal = "date_trunc('month', CURRENT_DATE)::date";
   const [r] = await query(`
     SELECT
       (SELECT COUNT(*) FROM surat_masuk)  AS masuk,
       (SELECT COUNT(*) FROM surat_keluar) AS keluar,
       (SELECT COUNT(*) FROM users WHERE status = 'aktif') AS pengguna,
       (SELECT COUNT(*) FROM surat_masuk
-         WHERE tanggal_surat >= ${awal} AND tanggal_surat < DATE_ADD(${awal}, INTERVAL 1 MONTH))
+         WHERE tanggal_surat >= ${awal} AND tanggal_surat < (${awal} + INTERVAL '1 month')::date)
       + (SELECT COUNT(*) FROM surat_keluar
-         WHERE tanggal_surat >= ${awal} AND tanggal_surat < DATE_ADD(${awal}, INTERVAL 1 MONTH)) AS bulan_ini,
+         WHERE tanggal_surat >= ${awal} AND tanggal_surat < (${awal} + INTERVAL '1 month')::date) AS bulan_ini,
       (SELECT COUNT(*) FROM surat_masuk sm
          WHERE NOT EXISTS (SELECT 1 FROM disposisi d WHERE d.surat_masuk_id = sm.id)) AS belum_disposisi,
-      DATE_FORMAT(CURDATE(), '%Y-%m-01') AS awal_bulan,
-      LAST_DAY(CURDATE()) AS akhir_bulan
+      ${awal} AS awal_bulan,
+      (${awal} + INTERVAL '1 month' - INTERVAL '1 day')::date AS akhir_bulan
   `);
   const masukBaru = await query(
     `SELECT id, nomor_surat, pengirim, perihal, tanggal_diterima
@@ -121,8 +121,8 @@ async function DashboardPetugas({ user }) {
 async function DashboardKepalaDivisi({ user }) {
   const [r] = await query(
     `SELECT COUNT(*) AS total,
-            COALESCE(SUM(status_baca = 'belum_dibaca'), 0) AS belum,
-            COALESCE(SUM(status_baca = 'sudah_dibaca'), 0) AS sudah
+            COALESCE(SUM(CASE WHEN status_baca = 'belum_dibaca' THEN 1 ELSE 0 END), 0) AS belum,
+            COALESCE(SUM(CASE WHEN status_baca = 'sudah_dibaca' THEN 1 ELSE 0 END), 0) AS sudah
        FROM disposisi WHERE kepala_divisi_id = ?`,
     [user.id]
   );

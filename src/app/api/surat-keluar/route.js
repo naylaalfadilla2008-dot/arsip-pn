@@ -28,13 +28,14 @@ export async function POST(req) {
     const res = await query(
       `INSERT INTO surat_keluar
          (nomor_surat, tanggal_surat, tujuan, perihal, keterangan, berkas_lampiran, dicatat_oleh)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       RETURNING id`,
       [d.nomor_surat, d.tanggal_surat, d.tujuan, d.perihal, d.keterangan, lamp.berkas, user.id]
     );
-    id = res.insertId;
+    id = res[0].id;
   } catch (e) {
     await hapusLampiran('keluar', lamp.berkas);
-    if (e.code === 'ER_DUP_ENTRY') {
+    if (e.code === '23505') {
       return NextResponse.json({ error: 'Nomor surat sudah terdaftar.' }, { status: 409 });
     }
     throw e;

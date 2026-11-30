@@ -4,9 +4,12 @@ import { query } from './db';
 export async function simpanDivisi(suratId, daftar) {
   await query('DELETE FROM surat_keluar_divisi WHERE surat_keluar_id = ?', [suratId]);
   if (daftar.length) {
-    await query('INSERT INTO surat_keluar_divisi (surat_keluar_id, divisi) VALUES ?', [
-      daftar.map((d) => [suratId, d]),
-    ]);
+    const values = daftar.map(() => '(?, ?)').join(', ');
+    const params = daftar.flatMap((divisi) => [suratId, divisi]);
+    await query(
+      `INSERT INTO surat_keluar_divisi (surat_keluar_id, divisi) VALUES ${values}`,
+      params
+    );
   }
 }
 

@@ -84,7 +84,7 @@ export default async function SuratMasukPage({ searchParams }) {
     `SELECT sm.id, sm.nomor_surat, sm.tanggal_diterima, sm.pengirim, sm.perihal, sm.berkas_lampiran,
             (SELECT COUNT(*) FROM disposisi d WHERE d.surat_masuk_id = sm.id) AS n_disposisi,
             (SELECT COUNT(*) FROM disposisi d WHERE d.surat_masuk_id = sm.id AND d.status_baca = 'belum_dibaca') AS n_belum,
-            (SELECT GROUP_CONCAT(k.divisi ORDER BY k.divisi SEPARATOR ', ')
+            (SELECT STRING_AGG(k.divisi, ', ' ORDER BY k.divisi)
                FROM disposisi d JOIN users k ON k.id = d.kepala_divisi_id
               WHERE d.surat_masuk_id = sm.id) AS tujuan,
             (SELECT status_baca FROM disposisi d WHERE d.surat_masuk_id = sm.id AND d.kepala_divisi_id = ${uid}) AS status_saya

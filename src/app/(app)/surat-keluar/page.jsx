@@ -48,7 +48,7 @@ export default async function SuratKeluarPage({ searchParams }) {
 
   const rows = await query(
     `SELECT sk.id, sk.nomor_surat, sk.tanggal_surat, sk.tujuan, sk.perihal, sk.berkas_lampiran,
-            (SELECT GROUP_CONCAT(d.divisi ORDER BY d.divisi SEPARATOR ', ')
+            (SELECT STRING_AGG(d.divisi, ', ' ORDER BY d.divisi)
                FROM surat_keluar_divisi d WHERE d.surat_keluar_id = sk.id) AS divisi
        FROM surat_keluar sk
        ${w}
