@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { tglIndo } from "@/lib/format";
 import Pagination from "@/components/Pagination";
+import HapusSuratButton from "@/components/HapusSuratButton";
 
 export const metadata = { title: "Surat Masuk — Arsip Surat" };
 
@@ -222,10 +223,14 @@ export default async function SuratMasukPage({ searchParams }) {
               const st = statusDisposisi(r, kadiv);
               return (
                 <tr key={r.id}>
-                  {/* <td className="px-4 py-3 font-medium">
+                  <td className="px-4 py-3 font-medium">
                     {r.nomor_surat}
-                    {r.berkas_lampiran && <span title="Ada lampiran" className="ml-1.5">📎</span>}
-                  </td> */}
+                    {r.berkas_lampiran && (
+                      <span title="Ada lampiran" className="ml-1.5">
+                        📎
+                      </span>
+                    )}
+                  </td>
                   <td className="whitespace-nowrap px-4 py-3">
                     {tglIndo(r.tanggal_diterima)}
                   </td>
@@ -251,12 +256,15 @@ export default async function SuratMasukPage({ searchParams }) {
                       Lihat
                     </Link>
                     {!kadiv && (
-                      <Link
-                        href={`/surat-masuk/${r.id}/ubah`}
-                        className="ml-3 font-medium text-indigo-700 hover:underline"
-                      >
-                        Ubah
-                      </Link>
+                      <>
+                        <Link
+                          href={`/surat-masuk/${r.id}/ubah`}
+                          className="ml-3 font-medium text-indigo-700 hover:underline"
+                        >
+                          Ubah
+                        </Link>
+                        <HapusSuratButton url={`/api/surat-masuk/${r.id}`} nama={r.nomor_surat} />
+                      </>
                     )}
                   </td>
                 </tr>

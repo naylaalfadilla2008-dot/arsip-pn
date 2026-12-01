@@ -12,8 +12,12 @@ function root() {
   return path.resolve(process.cwd(), process.env.UPLOAD_DIR || './uploads');
 }
 
+function punyaKredensialSupabase() {
+  return Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SECRET_KEY);
+}
+
 function gunakanSupabaseStorage() {
-  return process.env.VERCEL === '1' || process.env.UPLOAD_STORAGE === 'supabase';
+  return process.env.VERCEL === '1' || process.env.UPLOAD_STORAGE === 'supabase' || punyaKredensialSupabase();
 }
 
 function bucketLampiran() {
@@ -53,13 +57,17 @@ export async function simpanLampiran(file, folder) {
   if (!tipe) return { error: 'Lampiran harus berupa file PDF, JPG, atau PNG.' };
 
   const nama = `${randomUUID()}.${tipe}`;
-  if (gunakanSupabaseStorage()) {
-    const { error } = await bucketLampiran().upload(pathLampiran(folder, nama), buf, {
-      contentType: MIME[tipe],
-      upsert: false,
-    });
-    if (error) throw new Error(`Gagal menyimpan lampiran ke Supabase Storage: ${error.message}`);
-    return { berkas: nama };
+
+  if (punyaKredensialSupabase()) {
+    try {
+      const { error } = await bucketLampiran().upload(pathLampiran(folder, nama), buf, {
+        contentType: MIME[tipe],
+        upsert: false,
+      });
+      if (!error) return { berkas: nama };
+    } catch {
+      // fallback ke penyimpanan lokal
+    }
   }
 
   const dir = path.join(root(), folder);
@@ -70,23 +78,21 @@ export async function simpanLampiran(file, folder) {
 
 export async function hapusLampiran(folder, nama) {
   if (!nama || !NAMA_AMAN.test(nama)) return;
-  if (gunakanSupabaseStorage()) {
-    const { error } = await bucketLampiran().remove([pathLampiran(folder, nama)]);
-    if (error) throw new Error(`Gagal menghapus lampiran dari Supabase Storage: ${error.message}`);
-    return;
+  if (punyaKredensialSupabase()) {
+    await bucketLampiran().remove([pathLampiran(folder, nama)]).catch(() => {});
   }
   await fs.unlink(path.join(root(), folder, nama)).catch(() => {});
 }
 
 export async function bacaLampiran(folder, nama) {
   if (!nama || !NAMA_AMAN.test(nama)) return null;
-  if (gunakanSupabaseStorage()) {
-    const { data, error } = await bucketLampiran().download(pathLampiran(folder, nama));
-    if (error) {
-      if (error.statusCode === '404' || error.statusCode === 404) return null;
-      throw new Error(`Gagal membaca lampiran dari Supabase Storage: ${error.message}`);
+  if (punyaKredensialSupabase()) {
+    try {
+      const { data, error } = await bucketLampiran().download(pathLampiran(folder, nama));
+      if (!error && data) return Buffer.from(await data.arrayBuffer());
+    } catch {
+      // fallback ke penyimpanan lokal
     }
-    return Buffer.from(await data.arrayBuffer());
   }
   try {
     return await fs.readFile(path.join(root(), folder, nama));

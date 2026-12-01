@@ -50,3 +50,22 @@ export async function PATCH(req, { params }) {
   if (berkasAkhir !== lama.berkas_lampiran) await hapusLampiran('masuk', lama.berkas_lampiran);
   return NextResponse.json({ ok: true, id });
 }
+
+export async function DELETE(req, { params }) {
+  const { error } = await apiUser(['petugas']);
+  if (error) return error;
+
+  const id = Number(params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return NextResponse.json({ error: 'ID tidak valid.' }, { status: 400 });
+  }
+
+  const [lama] = await query('SELECT id, berkas_lampiran FROM surat_masuk WHERE id = ?', [id]);
+  if (!lama) return NextResponse.json({ error: 'Surat tidak ditemukan.' }, { status: 404 });
+
+  await query('DELETE FROM disposisi WHERE surat_masuk_id = ?', [id]);
+  await query('DELETE FROM surat_masuk WHERE id = ?', [id]);
+  await hapusLampiran('masuk', lama.berkas_lampiran);
+
+  return NextResponse.json({ ok: true });
+}

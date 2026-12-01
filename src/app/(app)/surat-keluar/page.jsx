@@ -4,6 +4,7 @@ import { query } from "@/lib/db";
 import { DIVISI } from "@/lib/constants";
 import { tglIndo } from "@/lib/format";
 import Pagination from "@/components/Pagination";
+import HapusSuratButton from "@/components/HapusSuratButton";
 
 export const metadata = { title: "Surat Keluar — Arsip Surat" };
 
@@ -191,10 +192,14 @@ export default async function SuratKeluarPage({ searchParams }) {
             )}
             {rows.map((r) => (
               <tr key={r.id}>
-                {/* <td className="px-4 py-3 font-medium">
+                <td className="px-4 py-3 font-medium">
                   {r.nomor_surat}
-                  {r.berkas_lampiran && <span title="Ada lampiran" className="ml-1.5">📎</span>}
-                </td> */}
+                  {r.berkas_lampiran && (
+                    <span title="Ada lampiran" className="ml-1.5">
+                      📎
+                    </span>
+                  )}
+                </td>
                 <td className="whitespace-nowrap px-4 py-3">
                   {tglIndo(r.tanggal_surat)}
                 </td>
@@ -226,12 +231,15 @@ export default async function SuratKeluarPage({ searchParams }) {
                     Lihat
                   </Link>
                   {!kadiv && (
-                    <Link
-                      href={`/surat-keluar/${r.id}/ubah`}
-                      className="ml-3 font-medium text-indigo-700 hover:underline"
-                    >
-                      Ubah
-                    </Link>
+                    <>
+                      <Link
+                        href={`/surat-keluar/${r.id}/ubah`}
+                        className="ml-3 font-medium text-indigo-700 hover:underline"
+                      >
+                        Ubah
+                      </Link>
+                      <HapusSuratButton url={`/api/surat-keluar/${r.id}`} nama={r.nomor_surat} />
+                    </>
                   )}
                 </td>
               </tr>

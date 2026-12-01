@@ -192,9 +192,14 @@ export default function SuratKeluarForm({
         </label>
         {mode === "ubah" && adaLampiran && (
           <div className="mb-2 flex flex-wrap items-center gap-3 text-sm">
-            {/* <a href={`/api/lampiran/keluar/${id}`} target="_blank" rel="noreferrer" className="font-medium text-indigo-700 hover:underline">
+            <a
+              href={`/api/lampiran/keluar/${id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-indigo-700 hover:underline"
+            >
               📎 Lihat lampiran saat ini
-            </a> */}
+            </a>
             <label className="flex items-center gap-1.5 text-slate-600">
               <input
                 type="checkbox"
