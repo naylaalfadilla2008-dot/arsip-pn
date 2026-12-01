@@ -165,14 +165,14 @@ export default async function ArsipPage({ searchParams }) {
                     {r.jenis === "masuk" ? "Masuk" : "Keluar"}
                   </span>
                 </td>
-                <td className="px-4 py-3 font-medium">
+                {/* <td className="px-4 py-3 font-medium">
                   {r.nomor_surat}
                   {r.berkas_lampiran && (
                     <span title="Ada lampiran" className="ml-1.5">
                       📎
                     </span>
                   )}
-                </td>
+                </td> */}
                 <td className="whitespace-nowrap px-4 py-3">
                   {tglIndo(r.tanggal_surat)}
                 </td>

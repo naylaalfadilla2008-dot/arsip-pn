@@ -20,13 +20,17 @@ export async function POST(req) {
   if (lamp.error) return NextResponse.json({ error: lamp.error }, { status: 400 });
 
   try {
-    const res = await query(
-      `INSERT INTO surat_masuk
-         (nomor_surat, tanggal_surat, tanggal_diterima, pengirim, perihal, keterangan, berkas_lampiran, dicatat_oleh)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [d.nomor_surat, d.tanggal_surat, d.tanggal_diterima, d.pengirim, d.perihal, d.keterangan, lamp.berkas, user.id]
-    );
-    return NextResponse.json({ ok: true, id: res.insertId }, { status: 201 });
+    
+const res = await query(
+  `INSERT INTO surat_masuk
+     (nomor_surat, tanggal_surat, tanggal_diterima, pengirim, perihal, keterangan, berkas_lampiran, dicatat_oleh)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+   RETURNING id`,
+  [d.nomor_surat, d.tanggal_surat, d.tanggal_diterima, d.pengirim, d.perihal, d.keterangan, lamp.berkas, user.id]
+);
+
+return NextResponse.json({ ok: true, id: res[0].id }, { status: 201 });
+
   } catch (e) {
     await hapusLampiran('masuk', lamp.berkas); // batalkan file yang sudah terlanjur disimpan
     if (e.code === 'ER_DUP_ENTRY') {
